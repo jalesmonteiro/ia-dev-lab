@@ -1,5 +1,7 @@
 # Relatório Final: Configuração de Ambiente e Engenharia de Prompt com IA
 
+[Repositório no GitHub](https://github.com/jalesmonteiro/ia-dev-lab/tree/feature/more-test-cases)
+
 **Aluno:** Jales Anderson de Assis Monteiro  
 **Disciplina:** Desenvolvimento de Software com IA — PPgTI / IMD / UFRN  
 **Professor:** Prof. Dr. Jean Mário Moreira de Lima  

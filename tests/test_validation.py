@@ -84,3 +84,42 @@ class TestValidateEmail:
         except Exception as exc:  # pragma: no cover - falha explícita do teste
             pytest.fail(f"validate_email(None) lançou exceção inesperada: {exc}")
         assert resultado is False
+
+    def test_rejeita_caracteres_unicode(self) -> None:
+        """E-mails com caracteres Unicode não ASCII devem ser rejeitados."""
+        exemplos = ["usuário@exemplo.com", "用户@例子.公司"]
+        for email in exemplos:
+            assert validate_email(email) is False
+
+    def test_aceita_caracteres_especiais_no_local(self) -> None:
+        """Local-part com caracteres especiais permitidos deve ser aceito."""
+        email = "user!#$%&'*+/=?^_`{|}~-@exemplo.com"
+        assert validate_email(email) is True
+
+    def test_rejeita_espacos_embutidos(self) -> None:
+        """E-mails com espaços dentro do endereço devem ser rejeitados."""
+        exemplos = ["us er@ex.com", "user@ex ample.com", " user @ex.com"]
+        for email in exemplos:
+            assert validate_email(email) is False
+
+    def test_aceita_local_muito_longo(self) -> None:
+        """Local-part além de 64 caracteres (não validado pela implementação atual).
+
+        Verifica que a função aceita locais muito longos porque não aplica
+        o limite de 64 caracteres por padrão.
+        """
+        local_longo = "a" * 100
+        email = f"{local_longo}@exemplo.com"
+        assert validate_email(email) is True
+
+    def test_rejeita_underscore_no_dominio(self) -> None:
+        """Underscore em labels de domínio deve ser considerado inválido."""
+        assert validate_email("usuario@sub_domain.com") is False
+
+    def test_rejeita_dominio_termina_com_hifen(self) -> None:
+        """Labels de domínio que terminam com '-' são inválidos."""
+        assert validate_email("usuario@dominio-.com") is False
+
+    def test_rejeita_local_entre_aspas(self) -> None:
+        """Local entre aspas (forma válida na RFC) não é suportado pela regex simples."""
+        assert validate_email('"quoted"@exemplo.com') is False

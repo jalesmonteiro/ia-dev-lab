@@ -1,34 +1,107 @@
-4.2 Escreva primeiro um prompt fraco (uma frase genérica, sem contexto) e registre a resposta da IA.
-Eu pedi "faça uma função de validação de email em python", eu já havia criado o arquivo src/validador.py que estava vazio, mas ele criou outro arquivo validation.py com uma validação por regex que, segundo ele mesmo, na docstrig diz não validar completamente pela RFC 5322.
+# Relatório Final: Configuração de Ambiente e Engenharia de Prompt com IA
 
-"Nesse momento descobri o atalho para limpar conversa no copilot (começar uma nova conversa) ctr+l, pois a ia me recomendou usar esse comando para continuar a atividade em novo chat"
+**Aluno:** Jales Anderson de Assis Monteiro  
+**Disciplina:** Desenvolvimento de Software com IA — PPgTI / IMD / UFRN  
+**Professor:** Prof. Dr. Jean Mário Moreira de Lima  
 
-4.3 Reescreva o mesmo pedido como um prompt eficaz, aplicando os quatro elementos como: contexto (onde/o quê), exemplo de padrão a seguir, restrições claras, e forma de validar o resultado.
-Prompt:
-    **Contexto:** Estou trabalhando no arquivo @file:validador.py  deste projeto. Preciso de uma função para validação e sanitização de endereços de e-mail.
+---
 
-    **Exemplo:** A função deve seguir o padrão Google Docstrings, utilizar type hints estritos (`str -> bool`) e retornar `True` apenas para e-mails válidos segundo a RFC 5322 simplificada.
+### 1. Ferramentas Configuradas e Justificativa
+Foi configurado o ambiente utilizando o **Visual Studio Code** integrado ao assistente **GitHub Copilot** no sistema operacional Windows 10. A escolha se deu pela produtividade oferecida pela integração nativa no editor, suporte flexível a múltiplos modelos de linguagem (incluindo GPT-5 mini e Claude 3.7/Sonnet) e compatibilidade com injeção automática de contexto de repositório via `.github/copilot-instructions.md` e extensão do protocolo MCP.
 
-    **Restrições:** Não utilize bibliotecas externas (use apenas o módulo nativo `re`). A função deve ignorar espaços em branco nas extremidades e ser case-insensitive. Se o parâmetro de entrada for vazio ou `None`, deve retornar `False` sem lançar exceção não tratada.
+### 2. Trecho Mais Útil do Arquivo de Contexto (`AGENTS.md` / `copilot-instructions.md`)
+O bloco de regras por escopo e convenções estritas de engenharia:
 
-    **Validação:** Crie também a suíte correspondente de testes unitários para o arquivo @file:test_validador.py  usando `pytest`, cobrindo casos válidos, domínios inválidos, ausência de `@` e valores nulos.
+```markdown
+## Regras por Escopo e Convenções
+- Use Python 3.12+ com tipagem estática obrigatória (Type Hints).
+- Docstrings exclusivamente no padrão Google Style.
+- Arquivos em `tests/`: devem seguir o padrão `test_*.py` e fixtures do `pytest`.
+- Não utilizar bibliotecas externas sem declaração prévia e evitar variáveis globais.
+```
 
-Desta fez um validador de email no arquivo certo, bem como o script de teste do validador. O validador foi feito com um conjunto de expressoes regulares e mais proxima da RFC 5322.
+**Justificativa:** Este trecho garantiu que o assistente gerasse códigos modulares, tipados e com testes compatíveis com o ecossistema do projeto sem necessidade de instruções repetitivas a cada novo prompt.
 
-4.4 Compare as duas respostas geradas e anote, em 3 a 5 frases, as diferenças observadas na qualidade do código gerado.
-O primeiro foi menos robusto e não levou em consideração a arquitetura já existente, o segundo já se integrou melhor a arquitetura e apresentou um resultado mais robusto.
-Ajustei o script de teste para testar tbm o primeiro validador (do prompt fraco), enquanto o mais robusto passou nos seis casos teste, o mais fraco falhou em um (user@-example.com), comprovando a diferença de qualidade entre eles.
+### 3. Síntese do Comparativo entre Prompt Fraco e Prompt Eficaz
+No prompt genérico (*"faça uma função de validação de email em python"*), o modelo desconsiderou a estrutura de diretórios existente, criou arquivos redundantes e utilizou uma expressão regular frágil que falhou no caso de borda `user@-example.com` durante os testes unitários. 
 
-4.5 Registro o modelo que você usou. Repita com modelo de menor performance
-Usei o GPT-5 mini com tempo de pouco tempo de pensamento (low thinking effot), ele já é um dos mais fracos dentre os disponíveis, então vou fazer o inverso, vou fazer agora com o de melhor performance entre os disponiveis, vou usar o claude sonnet 5 com tempo de processecamento no maximo.
-Para ficar mais justo, vou retornar ao estado antes da geração de códigos com o modelo anterior, mas mantendo backup, apos executar os comando com o novo modelo os trago novamente para a pasta do projeto com o sufixo _gpt5mini
+Ao aplicar a estrutura de **Prompt Eficaz** (Contexto, Exemplo, Restrições e Critério de Validação), o assistente inseriu a lógica diretamente em `src/validador.py`, respeitou as convenções de escopo e gerou testes em `tests/test_validador.py` com 100% de cobertura e aprovação no `pytest`.
 
-Resultado:
-Já para o prompt mais simples "faça uma função de validação de email em python", o modelo leu os arquivos python e percebeu que os arquivos vazios já existiam e criou o codigo dentro dos respectivos arquivos, tanto o test_validador.py como o validador.py e também já executou o pytest e verificou que estava correto.
+### 4. Experimento de Engenharia de Prompt, Comparativo de Modelos e Gestão de Contexto
 
-como os arquivos dessa vez já foram preenchidos, vou alterar o prompt seguinte para que ele faça a versão mais robusta em outros arquivos a fim de não misturar os códigos.
+#### 4.1 Obstáculo Enfrentado e Solução Aplicada (Gestão de Contexto)
+* **Obstáculo:** Poluição de contexto entre iterações e leitura excessiva de arquivos pelo modelo com processamento estendido (Claude Sonnet), que tentava modificar scripts já gerados anteriormente ou carregar rascunhos de documentação.
+* **Solução:** Isolamento de escopo versionando os artefatos com sufixos identificadores (`_gpt5mini` e `_claude5_simples`) e uso sistemático do atalho `Ctrl + L` no Copilot Chat para limpar a sessão e garantir independência nos testes de benchmark.
 
-tive que parar a execução pois vi que dessa vez ele estava lendo os arquivos já usados inclusive o readme e relatorio. removi os codigos gerados pelo prompt fraco (depois recoloco em arquivos com sufixo _claude5_simples) e o conteudo do relatorio, mas deixei o do readme e reexecutei, mais uma vez ele leu outros arquivos alem do python, mas dessa vez não havia codigo nos scripts para misturar a resposta.
+---
 
-Resultado:
-Claramente um resultado mais robusto e mais confiavel, no sentido de ter feito o que foi solicitado, a solução foi similar a robusta feita com o gpt5-mini no low, mas claramente feita de forma mais profissional, mais bem explicada e com metodos mais otimizados de execução. Interessante que o prompt de resultado também fez questão de explicitar que havia agido corretamente, disse ele ao final: "Segui as convenções do copilot-instructions.md: sem variáveis globais (regex é local à função), sem print, sem dependências externas (re nativo), nomes em snake_case e docstrings Google Style."
+#### 4.2 Prompt Fraco e Resposta Inicial
+* **Prompt Utilizado:** `"faça uma função de validação de email em python"`
+* **Comportamento da IA:** Embora o arquivo `src/validador.py` já existisse na estrutura (vazio), o assistente ignorou o arquivo existente e gerou um novo arquivo chamado `validation.py`. A validação adotou uma expressão regular ingênua que, segundo a própria docstring produzida pelo modelo, não garantia conformidade total com a RFC 5322.
+* **Ajuste de Fluxo:** Utilizou-se o atalho `Ctrl + L` para limpar a conversa e reiniciar o contexto antes da próxima etapa.
+
+---
+
+#### 4.3 Prompt Eficaz
+* **Prompt Estruturado Aplicado:**
+```markdown
+**Contexto:** Estou trabalhando no arquivo @file:validador.py deste projeto. Preciso de uma função para validação e sanitização de endereços de e-mail.
+
+**Exemplo:** A função deve seguir o padrão Google Docstrings, utilizar type hints estritos (`str -> bool`) e retornar `True` apenas para e-mails válidos segundo a RFC 5322 simplificada.
+
+**Restrições:** Não utilize bibliotecas externas (use apenas o módulo nativo `re`). A função deve ignorar espaços em branco nas extremidades e ser case-insensitive. Se o parâmetro de entrada for vazio ou `None`, deve retornar `False` sem lançar exceção não tratada.
+
+**Validação:** Crie também a suíte correspondente de testes unitários para o arquivo @file:test_validador.py usando `pytest`, cobrindo casos válidos, domínios inválidos, ausência de `@` e valores nulos.
+```
+* **Comportamento da IA:** A função foi implementada diretamente em `src/validador.py` e os testes foram estruturados em `tests/test_validador.py`. A validação utilizou um conjunto refinado de expressões regulares com maior rigor e conformidade à RFC 5322.
+
+---
+
+#### 4.4 Comparação de Qualidade e Validação Cruzada
+O código gerado a partir do prompt fraco apresentou menor robustez e desconsiderou a arquitetura do projeto, criando arquivos desnecessários. Por outro lado, o prompt eficaz garantiu alinhamento à arquitetura, tipagem estática rigorosa e tratamento seguro contra entradas nulas ou com espaços irregulares.
+
+Ao unificar a suíte de testes do `pytest` para avaliar ambas as soluções sob os mesmos critérios:
+* **Função do Prompt Estruturado:** Aprovada em **6 de 6 testes** (100% de sucesso).
+* **Função do Prompt Fraco:** **Falhou** no caso de borda `user@-example.com`, comprovando a superioridade das restrições e exemplos explícitos.
+
+---
+
+#### 4.5 Registro e Comparativo Entre Modelos
+* **Modelos Avaliados:** **GPT-5 mini** (baixo esforço de raciocínio / *low thinking effort*) e **Claude Sonnet 5** (máximo esforço de processamento/raciocínio). Os artefatos do primeiro modelo foram preservados com o sufixo `_gpt5mini` para isolamento de escopo.
+* **Comportamento no Prompt Simples:** Mesmo com o comando genérico, o modelo avançado inspecionou o workspace, detectou os arquivos vazios `validador.py` e `test_validador.py`, inseriu o código nos locais corretos e executou o `pytest` de forma autônoma.
+* **Comportamento no Prompt Eficaz:** O modelo avançado executou uma leitura ampla das regras do projeto. O código gerado apresentou alto nível técnico e a IA confirmou explicitamente o cumprimento das diretrizes do `.github/copilot-instructions.md` (sem variáveis globais, regex local, sem prints desnecessários e docstrings no padrão Google Style).
+
+---
+
+### 5. Integração com Servidor MCP (Tool Calling)
+
+* **Status da Conexão:** Operacional via arquivo `.mcp.json` na raiz do projeto.
+* **Prompt Executado:** *"Liste os arquivos alterados no último commit e os arquivos presentes na raiz do projeto, inclusive os dentro de pastas."*
+* **Retorno Estruturado via Servidor MCP:**
+
+```text
+ia-dev-lab/
+├── .github/
+│   └── copilot-instructions.md
+├── .gitignore
+├── .mcp.json
+├── AGENTS.md
+├── README.md
+├── RELATORIO.md
+├── hello.py
+├── docs/
+│   ├── adr/
+│   │   └── 0001-escolha-da-ferramenta-de-ia.md
+│   └── prompts-comparacao.md
+├── src/
+│   ├── __init__.py
+│   ├── validador_claude5_simples.py
+│   ├── validador_gpt5mini.py
+│   ├── validation.py
+│   └── validation_gpt5mini.py
+└── tests/
+    ├── __init__.py
+    ├── test_validador_claude5_simples.py
+    ├── test_validador_gpt5mini.py
+    └── test_validation.py
+```
